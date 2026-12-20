@@ -1,6 +1,6 @@
 # Stretch track
 
-A personal mobility, strength and breathing app that runs in the browser and installs to an iPhone home screen.
+A personal mobility, workout and breathing app that runs in the browser and installs to an iPhone home screen.
 
 ## Install on iPhone
 
@@ -10,6 +10,18 @@ A personal mobility, strength and breathing app that runs in the browser and ins
 
 Data is saved on the phone only (localStorage). Use **Home → Backup → Download backup file** now and then.
 A home screen app keeps its own storage, separate from Safari, so restore your backup inside the home screen app.
+
+## Workouts
+
+Home is the command center: a week calendar, the selected day's workout, daily targets and weekly stats.
+The Workouts tab holds your workout plans (name, exercises, sets, rep ranges) and your history.
+Plans repeat on the weekdays you pick, and any plan can be added to a single day.
+Each time you open a workout, every set is filled in with a suggestion from double progression:
+stay at a weight until every set hits the top of the range, then add the plan's increment and start back at the bottom.
+You always log what you actually did. A deload week is suggested every 6 weeks.
+
+Start weights are personal, so they are not in this repository. Put them in a backup file
+(`{"sessions":[],"wk":{"start":{"exercise name":{"w":85}}}}`) and use **Restore from a file**.
 
 ## Moving data from the Claude version
 
