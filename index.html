@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ft3ft+ASIZseWfpSu74ALp32UYRM5jhkvX1sSUmyHaA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stretch track</title>
-<meta name="claude:search" content="A personal mobility, strength and breathing app. The home screen is a daily checklist of targets (daily mobility and daily breathing) where you can add a workout warm-up or cool-down, and sessions you finish are ticked off or added automatically. Tabs for Mobility (guided timed stretching routines, four levels per body area, self-tests, weekly minutes), Strength (five calisthenics ladders with a placement test) and Meditation (guided breathing practices with an expanding circle). Blue and white, large condensed numbers, bottom tab bar with icons. Similar to a habit tracker or a guided workout timer.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,9 +14,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-600.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-600.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-800.woff2) format('woff2')}
 /* VOICE everyday, encouraging, coach-like
    IDEA a training log: today's targets as a short task list, the rest one tap away
    COLOUR track blue, deep ink, lime for done
@@ -236,7 +239,7 @@ const A=[
 const AK=Object.fromEntries(A.map(a=>[a.k,a]));
 // Photos: free-exercise-db (public domain, github.com/yuhonas/free-exercise-db). Moves without a close match get the video link only.
 const HOW={"Wall calf stretch": "Calf_Stretch_Hands_Against_Wall", "Straight-leg calf stretch": "Calf_Stretch_Hands_Against_Wall", "Standing calf stretch": "Calf_Stretch_Hands_Against_Wall", "Bent-knee wall stretch": "Standing_Soleus_And_Achilles_Stretch", "Bent-knee calf stretch": "Standing_Soleus_And_Achilles_Stretch", "Lying strap stretch": "Hamstring_Stretch", "Strap stretch with contract-relax": "Hamstring_Stretch", "Slow Romanian deadlift": "Romanian_Deadlift", "Half-kneeling hip flexor": "Kneeling_Hip_Flexor", "Hip flexor with overhead reach": "Kneeling_Hip_Flexor", "Rear-foot elevated split squat": "Elevated_Back_Lunge", "Rear foot on bench hip flexor": "Standing_Elevated_Quad_Stretch", "Lying figure-4": "Ankle_On_The_Knee", "Butterfly": "Groin_and_Back_Stretch", "Cat-cow": "Cat_Stretch", "Child's pose with side reach": "Childs_Pose", "Knee hugs": "Hug_Knees_To_Chest", "Doorway pec stretch": "One_Arm_Against_Wall", "Band pass-through": "Round_The_World_Shoulder_Stretch", "World's greatest stretch": "Worlds_Greatest_Stretch", "Lizard lunge": "Worlds_Greatest_Stretch", "Walking lunge with reach": "Bodyweight_Walking_Lunge", "Leg swings, front to back": "Front_Leg_Raises", "Leg swings, side to side": "Side_Leg_Raises", "Band pull-apart": "Band_Pull_Apart", "Goblet squat pry": "Goblet_Squat", "Standing hip circles": "Standing_Hip_Circles", "Incline push-up": "Incline_Push-Up", "Easy incline push-ups": "Incline_Push-Up", "Incline one-arm push-up": "Incline_Push-Up", "Push-up": "Pushups", "Slow push-up": "Pushups", "Diamond push-up": "Push-Ups_-_Close_Triceps_Position", "One-arm push-up": "Single-Arm_Push-Up", "Bodyweight squat": "Bodyweight_Squat", "Easy squats": "Bodyweight_Squat", "Split squat": "Split_Squats", "Box pistol": "Single-Leg_High_Box_Squat", "Pistol squat": "Kettlebell_Pistol_Squat", "Glute bridge": "Butt_Lift_Bridge", "Single-leg glute bridge": "Single_Leg_Glute_Bridge", "Single-leg RDL": "Kettlebell_One-Legged_Deadlift", "Nordic to 45°": "Natural_Glute_Ham_Raise", "Full Nordic curl": "Natural_Glute_Ham_Raise", "Pull-up": "Pullups", "Pull-up, 3 × 10": "Pullups", "Negative pull-up": "Pullups", "Scapular pull-up": "Scapular_Pull-Up", "Inverted row": "Inverted_Row", "Table row, knees bent": "Inverted_Row", "Table row, legs straight": "Inverted_Row", "Table row, feet on a chair": "Inverted_Row", "Hanging knee raise": "Hanging_Leg_Raise", "Hanging straight leg raise": "Hanging_Leg_Raise", "Reverse crunch": "Reverse_Crunch", "Dead bug": "Dead_Bug", "Plank and side plank": "Plank"};
-const how=n=>{if(/^(Rest|Easy warm-up|Warm-up sets)$/.test(n))return'';const id=HOW[n],q=encodeURIComponent(n.replace(/,.*$/,'')+' exercise how to');return`<div class="how">${id?`<div class="fr" aria-hidden="true"><img src="img/${id}_0.jpg" alt="" loading="lazy"><img src="img/${id}_1.jpg" alt="" loading="lazy"></div>`:''}<a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Watch a demo video ↗</a></div>`};
+const how=n=>{if(/^(Rest|Easy warm-up|Warm-up sets)$/.test(n))return'';const id=HOW[n],q=encodeURIComponent(n.replace(/,.*$/,'')+' exercise how to');return`<div class="how">${id?`<div class="fr" aria-hidden="true"><img src="img/${id}_0.jpg" alt="" loading="lazy"><img src="img/${id}_1.jpg" alt="" loading="lazy"></div>`:''}<a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener noreferrer">Watch a demo video ↗</a></div>`};
 const D=(n,s,c)=>({n,s,c,dyn:1});
 const W=(s,c)=>({n:'Easy warm-up',s,c});
 const H=(n,c,s,a,sd)=>({n,c,s,a,sd});
@@ -380,7 +383,7 @@ $('mvgo').onclick=()=>{$('bkfold').open=true;$('rs').click();$('bk').scrollIntoV
 $('mvno').onclick=()=>{S.moved=1;persist();$('mvhint').hidden=true};
 function mergeIn(ss,ts,prof,bs){S.breath=S.breath||[];const bi=new Set(S.breath.map(b=>b.id));for(const b of bs||[])if(b&&!bi.has(b.id))S.breath.push(b);S.breath.sort((a,b)=>a.id-b.id);const si=new Set(S.sessions.map(s=>s.id)),ti=new Set(S.tests.map(t=>t.id));for(const s of ss)if(s&&!si.has(s.id))S.sessions.push(s);for(const t of ts)if(t&&!ti.has(t.id))S.tests.push(t);S.sessions.sort((a,b)=>a.id-b.id);S.tests.sort((a,b)=>a.id-b.id);if(prof&&prof.levels)Object.assign(S.levels,prof.levels);if(prof&&prof.ratings)S.ratings=prof.ratings;if(prof&&prof.offers)S.offers=prof.offers;if(prof&&prof.cal)S.cal=normCal(prof.cal);if(prof&&prof.plan&&prof.plan.date===today()&&(!S.plan||S.plan.date!==today()))S.plan=prof.plan}
 renderAll();
-(async()=>{try{const db=await claude.use('db'),us=await claude.use('user');if(!db||!us)return;const id=await us.id();const c=db.collection('data/users/'+id);const snap=await Promise.race([c.get(),new Promise((_,r)=>setTimeout(()=>r(0),10000))]);const ss=[],ts=[],bs=[];let prof=null;const remote=new Set();for(const d of snap.docs){const k=d.id,v=d.data();remote.add(k);if(k==='profile')prof=v;else if(k.startsWith('s_'))ss.push(v);else if(k.startsWith('t_'))ts.push(v);else if(k.startsWith('b_'))bs.push(v)}const hadLocalProf=S.sessions.length>0;mergeIn(ss,ts,prof||null,bs);col=c;for(const b of S.breath)if(!remote.has('b_'+b.id))put('b_'+b.id,b);for(const s of S.sessions)if(!remote.has('s_'+s.id))put('s_'+s.id,s);for(const t of S.tests)if(!remote.has('t_'+t.id))put('t_'+t.id,t);if(!prof&&hadLocalProf)saveProf();persist();renderAll();$('sync').textContent='Saved to your Claude account, so it is safe across devices and browser clears.'}catch(e){}})();
+
 $('mvhint').hidden=!!(S.moved||S.sessions.length||(S.breath||[]).length);bkNote();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
