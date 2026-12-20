@@ -13,7 +13,8 @@ A home screen app keeps its own storage, separate from Safari, so restore your b
 
 ## Workouts
 
-The Workouts tab holds your workout plans (name, exercises, sets, rep ranges), a week calendar, and a log.
+Home is the command center: a week calendar, the selected day's workout, daily targets and weekly stats.
+The Workouts tab holds your workout plans (name, exercises, sets, rep ranges) and your history.
 Plans repeat on the weekdays you pick, and any plan can be added to a single day.
 Each time you open a workout, every set is filled in with a suggestion from double progression:
 stay at a weight until every set hits the top of the range, then add the plan's increment and start back at the bottom.
