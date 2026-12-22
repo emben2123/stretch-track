@@ -22,6 +22,7 @@ A home screen app keeps its own storage, separate from Safari, so restore your b
 Home is the command center: a week calendar, the selected day's workout, daily targets and weekly stats.
 The Workouts tab holds your workout plans (name, exercises, sets, rep ranges) and your history.
 Plans repeat on the weekdays you pick, and any plan can be added to a single day.
+To take something off today's list, hold any task and tap its ×. This only changes today: plans and logged sessions are kept.
 Each time you open a workout, every set is filled in with a suggestion from double progression:
 stay at a weight until every set hits the top of the range, then add the plan's increment and start back at the bottom.
 You always log what you actually did. A deload week is suggested every 6 weeks.
