@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9rtsVPHZcImPBA1l+8aDUAQ43R1dOTqPjUE0fEo4bmQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-grpr+Px0dqRr3hbhZDbNRyIQCPdLSsioYJILjXirZnI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stretch track</title>
@@ -66,7 +66,17 @@ nav button[aria-current=true] svg{stroke-width:2.2}
 .tk small{display:block;color:var(--soft);font-size:14px;line-height:1.35}
 .tk .go{font:600 15px Barlow,sans-serif;color:var(--track);white-space:nowrap}
 .task.done .go{color:var(--soft);font-weight:400}
-.task .rm{background:none;border:0;border-left:1px solid var(--line);color:var(--soft);font-size:22px;width:48px;cursor:pointer}
+.task .rm{display:none;place-items:center;background:none;border:0;width:56px;cursor:pointer}
+.task .rm span{width:28px;height:28px;border-radius:50%;background:light-dark(#c9302c,#e5534b);color:#fff;display:grid;place-items:center;font:600 26px/1 Barlow,sans-serif;padding-bottom:3px}
+.task .rm:focus-visible{outline:3px solid var(--lime);outline-offset:-3px;border-radius:14px}
+.tk{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.tasks.ed .rm{display:grid}.tasks.ed .can .chev{display:none}
+.tasks.ed .task:not(.can){opacity:.55}
+.tasks.ed .can{animation:wig .32s ease-in-out infinite alternate}.tasks.ed .can:nth-child(even){animation-delay:-.16s}
+@keyframes wig{from{transform:rotate(-.35deg)}to{transform:rotate(.35deg)}}
+.tkh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 4px 0;color:var(--soft);font-size:14px}.tkh:empty{display:none}
+.tkh .addlink{margin:0;min-height:44px}
+.toast button{background:none;border:0;color:inherit;font:600 16px Barlow,sans-serif;text-decoration:underline;padding:10px 4px 10px 16px;margin:-10px 0;cursor:pointer}
 .addb{width:100%;margin-top:8px;min-height:52px;border:1.5px dashed var(--line);border-radius:14px;background:none;color:var(--track);font:600 16px Barlow,sans-serif;cursor:pointer}
 .addp{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
 .addp p{margin:0 0 8px;color:var(--soft);font-size:14px}
@@ -148,7 +158,7 @@ label.ck input{width:22px;height:22px}
 .lad .cur{border:2px solid var(--track)}.lad .lk{opacity:.62}
 .rn{font-size:15px;color:var(--soft);margin-top:-8px}
 textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px}
-.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:20;max-width:90vw;display:none}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:20;width:max-content;max-width:90vw;display:none}
 .ring.pop svg{animation:pop .6s ease}
 .ring .ok{position:absolute;inset:22%;opacity:0}
 .ring.pop .ok{animation:fade .7s ease forwards}
@@ -368,6 +378,7 @@ button:disabled{opacity:.45;cursor:default}
     <div id="hday"></div>
     <h2 class="sub" id="htgt"></h2>
     <div class="tasks" id="tasks"></div>
+    <div class="tkh" id="tkh"></div>
     <div id="addw"></div>
     <h2 class="sub">Calendar</h2>
     <div id="hcal"></div>
@@ -503,7 +514,7 @@ let col=null;
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function put(k,v){persist();if(col)col.doc(k).set(JSON.parse(JSON.stringify(v))).catch(()=>{})}
 function saveProf(){put('profile',{levels:S.levels,ratings:S.ratings,offers:S.offers,cal:S.cal,plan:S.plan||null})}
-function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',3200)}
+function toast(t,undo){const e=$('toast');e.textContent=t;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{e.style.display='none';undo()};e.append(b)}e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',undo?6000:3200)}
 function weekStart(d=new Date()){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 function weekMin(){const ws=ymd(weekStart());const m=Object.fromEntries(A.map(a=>[a.k,0]));for(const s of S.sessions)if(s.date>=ws)for(const k in s.min||{})if(k in m)m[k]+=s.min[k];return m}
 function streak(){const days=new Set(S.sessions.map(s=>s.date).concat(wkN().logs.map(l=>l.date)));let d=new Date(),n=0;if(!days.has(ymd(d)))d.setDate(d.getDate()-1);while(days.has(ymd(d))){n++;d.setDate(d.getDate()-1)}return{n,done:days.has(today()),days}}
@@ -513,7 +524,7 @@ const EXTRA=['night','pre_trip','post_trip'];
 const PAIR={pre_run:'post_run',pre_lift:'post_lift',pre_trip:'post_trip'};
 const late=()=>new Date().getHours()>=20;
 const mins=k=>Math.round(steps(k).reduce((a,s)=>a+s.s,0)/60);
-function plan(){const t=today();if(!S.plan||S.plan.date!==t)S.plan={date:t,k:[]};return S.plan}
+function plan(){const t=today();if(!S.plan||S.plan.date!==t)S.plan={date:t,k:[]};S.plan.hide=S.plan.hide||[];return S.plan}
 function doneSet(d){const r=new Set();for(const s of S.sessions)if(s.date===d)r.add(s.routine);if((S.breath||[]).some(b=>b.date===d))r.add('breath');for(const l of wkN().logs)if(l.date===d)r.add('w:'+l.t);return r}
 function tasks(){const t=today(),dn=doneSet(t),pl=plan(),L=[{k:'daily',core:1},{k:'breath',core:1}],has=k=>L.some(x=>x.k===k);
  for(const id of wOn(t))L.push({k:'w:'+id,wk:id});
@@ -521,7 +532,7 @@ function tasks(){const t=today(),dn=doneSet(t),pl=plan(),L=[{k:'daily',core:1},{
  for(const s of S.sessions)if(s.date===t&&R[s.routine]&&!has(s.routine))L.push({k:s.routine,auto:1});
  for(const k in PAIR)if(dn.has(k)&&!has(PAIR[k]))L.push({k:PAIR[k],sug:1});
  if(late()&&!has('night'))L.push({k:'night',sug:1});
- for(const x of L)x.done=dn.has(x.k);return L}
+ for(const x of L)x.done=dn.has(x.k);return L.filter(x=>x.done||!pl.hide.includes(x.k))}
 function renderMobility(){const row=k=>{const r=R[k];return`<button class="row" data-r="${k}"><span><b>${esc(r.n)}</b><small>${mins(k)} min · ${esc(r.d.replace(/,?\s*about \d+ min/,''))}</small></span></button>`};const dn=doneSet(today()).has('daily');$('routines').innerHTML=`<div class="hero m${dn?' done':''}"><span class="eyebrow">Every day${dn?' · done today':''}</span><h3>Daily mobility</h3><p>${mins('daily')} min · ${esc(R.daily.d)}</p><div class="hb"><button class="btn w" data-r="daily">${dn?'Do it again':'Start'}</button></div></div><h2 class="sub">Around training</h2><div class="rows">`+MOB.slice(1).map(row).join('')+'</div><h2 class="sub">Bedtime and travel</h2><div class="rows">'+EXTRA.map(row).join('')+'</div>';$('mwhy').innerHTML=WHY.map(([h,b])=>`<div class="why"><h3>${h}</h3>${b}</div>`).join('')}
 function steps(k){const r=R[k];if(r.dyn)return r.dyn();const out=[];for(const ak of r.areas()){const a=AK[ak],L=S.levels[ak]||1,[en,ec]=a.lv[L-1],sd=a.sd[L-1];for(let i=1;i<=r.sets;i++){if(sd){out.push({n:en,c:ec,s:r.secs,a:ak,side:'Left',set:i,cr:1});out.push({n:en,c:ec,s:r.secs,a:ak,side:'Right',set:i})}else out.push({n:en,c:ec,s:r.secs,a:ak,set:i,cr:1})}out[out.length-1].last=1}return out}
 function renderLevels(){$('offers').innerHTML=Object.keys(S.offers).filter(k=>S.offers[k]&&S.levels[k]<4).map(k=>`<div class="offer"><span><b>${AK[k].n}</b> has 8 sessions at this level. Ready for level ${S.levels[k]+1}?</span><span class="seg" style="margin:0"><button class="btn p" data-up="${k}">Level up</button><button class="btn" data-no="${k}">Not yet</button></span></div>`).join('');$('lvls').innerHTML=A.map(a=>{const L=S.levels[a.k]||1;return`<details class="fold"><summary><span class="lvrow"><span><h3>${a.n}</h3><span class="note">Level ${L}: ${esc(a.lv[L-1][0])}</span></span><span class="lv">${[1,2,3,4].map(i=>`<span class="${i<=L?'on':''}"></span>`).join('')}</span></span></summary><p class="note" style="margin:0 0 6px">${esc(a.lv[L-1][1])}</p>${how(a.lv[L-1][0])}<p class="note" style="margin:0 0 10px">${L<4?'Next: '+esc(a.lv[L][0])+'. Sessions at this level: '+Math.min(8,(Array.isArray(S.ratings[a.k])?S.ratings[a.k]:[]).length)+' of 8.':'Top level reached.'}</p><div class="seg">${L>1?`<button class="btn" data-dn="${a.k}">Back a level</button>`:''}${L<4?`<button class="btn" data-up="${a.k}">Move up</button>`:''}</div></details>`}).join('')}
@@ -817,12 +828,12 @@ function heroW(id,d,lab){const t=today(),w=wkN(),tp=tById(id),lg=wLog(d,id),dr=w
   return`<div class="hero done"><span class="eyebrow">${esc(lab)} · done</span><h3>${esc(tp.n)}</h3><p>${ns} sets${lg.min?` in ${lg.min} min`:''}.${ups?` ${ups} lift${ups>1?'s go':' goes'} up next time.`:''}</p><div class="hb"><button class="btn" data-wo="${id}" data-wod="${d}">View log</button></div></div>`}
  const xs=tp.ex.slice(0,3).map(e=>{const s=xSug(e,d),f=s.sets[0]||{},wt=f.w!==''&&f.w!=null&&!e.bw?`${f.w} lb · `:'';return`<li><span>${esc(xName(e))}</span><b>${wt}${s.sets.length} × ${e.u==='max'?'max':esc(String(f.r||repTxt(e)))}${e.u==='s'?' s':''}</b></li>`}).join('');
  return`<div class="hero"><span class="eyebrow">${esc(lab)}${dlOn(d)?' · deload week':''}</span><h3>${esc(tp.n)}</h3><p>${tp.ex.length} exercises · about ${tMin(tp)} min${dr?' · in progress':d<t?' · missed':''}</p><ul class="hx">${xs}</ul>${tp.ex.length>3?`<p class="more">and ${tp.ex.length-3} more</p>`:''}<div class="hb"><button class="btn w" data-wo="${id}" data-wod="${d}">${dr?'Resume':d>t?'Preview':d<t?'Log it':'Start workout'}</button>${d===t&&!dr?'<button class="pk" data-r="pre_lift">Warm up first, 7 min</button>':''}</div></div>`}
-function upNext(){const t=today(),dn=doneSet(t),ids=wOn(t).filter(id=>!wLog(t,id));
+function upNext(){const t=today(),dn=doneSet(t),hid=plan().hide,ids=wOn(t).filter(id=>!wLog(t,id));
  if(ids.length)return heroW(ids[0],t,'Up next');
- if(!dn.has('daily'))return`<div class="hero m"><span class="eyebrow">Up next</span><h3>Daily mobility</h3><p>${mins('daily')} min · ${esc(R.daily.d)}</p><div class="hb"><button class="btn w" data-go="daily">Start</button></div></div>`;
- if(late()&&!dn.has('night'))return`<div class="hero b"><span class="eyebrow">Before bed</span><h3>${esc(R.night.n)}</h3><p>${mins('night')} min · ${esc(R.night.d)}</p><div class="hb"><button class="btn w" data-go="night">Start</button></div></div>`;
- if(!dn.has('breath')){const b=BR[bPick()];return`<div class="hero b"><span class="eyebrow">Up next</span><h3>${esc(b.n)}</h3><p>${esc(b.t)} · ${b.fixed?6:S.blen||5} min</p><div class="hb"><button class="btn w" data-go="breath">Start</button></div></div>`}
- const nx=nextUp(t);return`<div class="hero done"><span class="eyebrow">Today</span><h3>All done. Nice work.</h3><p>${nx?`Next workout: ${esc(tById(nx.id).n)}, ${dayName(nx.d,t)}.`:'Rest up.'}</p></div>`}
+ if(!dn.has('daily')&&!hid.includes('daily'))return`<div class="hero m"><span class="eyebrow">Up next</span><h3>Daily mobility</h3><p>${mins('daily')} min · ${esc(R.daily.d)}</p><div class="hb"><button class="btn w" data-go="daily">Start</button></div></div>`;
+ if(late()&&!dn.has('night')&&!hid.includes('night'))return`<div class="hero b"><span class="eyebrow">Before bed</span><h3>${esc(R.night.n)}</h3><p>${mins('night')} min · ${esc(R.night.d)}</p><div class="hb"><button class="btn w" data-go="night">Start</button></div></div>`;
+ if(!dn.has('breath')&&!hid.includes('breath')){const b=BR[bPick()];return`<div class="hero b"><span class="eyebrow">Up next</span><h3>${esc(b.n)}</h3><p>${esc(b.t)} · ${b.fixed?6:S.blen||5} min</p><div class="hb"><button class="btn w" data-go="breath">Start</button></div></div>`}
+ const nx=nextUp(t);return`<div class="hero done"><span class="eyebrow">Today</span><h3>${dn.size?'All done. Nice work.':'Nothing left for today.'}</h3><p>${nx?`Next workout: ${esc(tById(nx.id).n)}, ${dayName(nx.d,t)}.`:'Rest up.'}</p></div>`}
 function ringsSVG(v){const R3=[[44,'var(--track)'],[33,'var(--lime)'],[22,'#5b9bff']];return`<svg viewBox="0 0 100 100" aria-hidden="true">${R3.map(([r,c],i)=>{const C=2*Math.PI*r,x=Math.max(0,Math.min(1,v[i]));return`<circle cx="50" cy="50" r="${r}" fill="none" stroke="${c}" stroke-opacity=".18" stroke-width="9"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-x)}"/>`}).join('')}</svg>`}
 function renderHome(){const t=today(),sel=renderWk.sel||(renderWk.sel=t),w=wkN(),dn=doneSet(t);
  $('hdate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
@@ -833,13 +844,14 @@ function renderHome(){const t=today(),sel=renderWk.sel||(renderWk.sel=t),w=wkN()
  if(sel!==t){const ids2=wOn(sel);let h=ids2.length?ids2.map(id=>heroW(id,sel,dLong(sel))).join(''):`<div class="hero off"><span class="eyebrow">${esc(dLong(sel))}</span><h3>Rest day</h3><p>Nothing planned.</p></div>`;
   const av=w.tpl.filter(x=>!ids2.includes(x.id));if(ids2.length)h+=`<div class="hlinks">${ids2.filter(id=>!wLog(sel,id)).map(id=>`<button class="pk" data-wx="${id}">Remove ${esc(sn(tById(id)))} from this day</button>`).join('')}</div>`;
   if(av.length)h+=renderWk.open?`<div class="addp"><p>Add a workout to ${esc(dLong(sel))}</p><div class="seg">${av.map(x=>`<button class="btn" data-wa="${x.id}">${esc(x.n)}</button>`).join('')}<button class="btn" data-wa="">Cancel</button></div></div>`:`<button class="addb" data-wa="?">+ Add a workout to this day</button>`;
-  $('hday').innerHTML=h;$('htgt').textContent='';$('tasks').innerHTML='';$('addw').innerHTML='';return}
+  $('hday').innerHTML=h;$('htgt').textContent='';$('tasks').innerHTML='';$('addw').innerHTML='';edTasks(0);return}
  $('hday').innerHTML=upNext();
- const L=tasks().sort((a,b)=>(b.wk?1:0)-(a.wk?1:0)),nd=L.filter(x=>x.done).length;$('htgt').textContent=`Today · ${nd} of ${L.filter(x=>x.done||!x.sug).length} done`;
+ const L=tasks().sort((a,b)=>(b.wk?1:0)-(a.wk?1:0)),nd=L.filter(x=>x.done).length;$('htgt').textContent=L.length?`Today · ${nd} of ${L.filter(x=>x.done||!x.sug).length} done`:'Today';
  $('tasks').innerHTML=L.map(x=>{let ti,sub,k=x.k;if(x.wk){const tp=tById(x.wk);ti=tp.n;sub=`${tp.ex.length} exercises · ${tMin(tp)} min`}else if(x.k==='breath'){const b=BR[bPick()];ti='Breathing';sub=`${b.t} · ${b.fixed?6:S.blen||5} min`}else{const r=R[x.k];ti=x.k==='daily'?'Daily mobility':r.n;sub=`${mins(x.k)} min`}
-  return`<div class="task${x.done?' done':''}"><button class="tk" data-go="${k}"><span class="cb${x.wk?' w':x.k==='breath'?' b':' m'}">${CHK}</span><span><b>${esc(ti)}</b><small>${esc(sub)}</small></span><span class="chev" aria-hidden="true"></span></button>${x.add&&!x.done?`<button class="rm" data-rm="${k}" aria-label="Remove ${esc(ti)} from today">×</button>`:''}</div>`}).join('');
- const avail=w.tpl.filter(x=>!L.some(y=>y.wk===x.id)).map(x=>'w:'+x.id).concat(Object.keys(R).filter(k=>k!=='daily'&&!L.some(x=>x.k===k)));
- $('addw').innerHTML=!avail.length?'':renderHome.open?`<div class="addp"><p>Add to today</p><div class="seg">${avail.map(k=>`<button class="btn" data-add="${k}">${esc(k.startsWith('w:')?tById(k.slice(2)).n:R[k].n)}</button>`).join('')}<button class="btn" data-add="">Cancel</button></div></div>`:`<button class="addlink" data-add="?">+ Add a workout or routine</button>`;
+  return`<div class="task${x.done?' done':' can'}"><button class="tk" data-go="${k}"><span class="cb${x.wk?' w':x.k==='breath'?' b':' m'}">${CHK}</span><span><b>${esc(ti)}</b><small>${esc(sub)}</small></span><span class="chev" aria-hidden="true"></span></button>${x.done?'':`<button class="rm" data-rm="${k}" data-n="${esc(ti)}" aria-label="Remove ${esc(ti)} from today"><span aria-hidden="true">×</span></button>`}</div>`}).join('');
+ edTasks($('tasks').classList.contains('ed'));
+ const avail=w.tpl.filter(x=>!L.some(y=>y.wk===x.id)).map(x=>'w:'+x.id).concat([...Object.keys(R),'breath'].filter(k=>!L.some(x=>x.k===k)));
+ $('addw').innerHTML=!avail.length?'':renderHome.open?`<div class="addp"><p>Add to today</p><div class="seg">${avail.map(k=>`<button class="btn" data-add="${k}">${esc(k.startsWith('w:')?tById(k.slice(2)).n:k==='breath'?'Breathing':R[k].n)}</button>`).join('')}<button class="btn" data-add="">Cancel</button></div></div>`:`<button class="addlink" data-add="?">+ Add a workout or routine</button>`;
  const g=document.querySelector('[data-v2="settings"]');if(g){const d=S.lastBk?Math.round((pd(t)-pd(S.lastBk))/864e5):99;g.classList.toggle('due',d>=14&&(S.sessions.length+w.logs.length)>0)}}
 function renderWk(){const w=wkN();let h=dlBanner();const DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
  h+=`<button class="hero xl" data-xvl="1"><span class="eyebrow">Progress</span><h3>Exercises and PRs</h3><p>Personal records and weight history for every exercise you log.</p></button>`;h+='<h2 class="sub">Your plans</h2>'+'<div class="rows">'+w.tpl.map(x=>`<button class="row" data-we="${x.id}"><span><b>${esc(x.n)}</b><small>${x.ex.length} exercises · ${tMin(x)} min${x.days&&x.days.length?' · '+[1,2,3,4,5,6,0].filter(d=>x.days.includes(d)).map(d=>DN[d].slice(0,3)).join(', '):''}</small></span></button>`).join('')+`</div><button class="addlink" data-we="new">+ New workout</button>`;
@@ -880,6 +892,21 @@ function wClick(b){const d=b.dataset,w=wkN();if(d.v2){show(d.v2);return 1}
   if(d.edup){const c=JSON.parse(JSON.stringify(E.t));c.id='t'+Date.now();c.n=c.n+' (copy)';c.days=[];c.from=today();delete c.isNew;w.tpl.push(c);persist();toast('Copy made. You are editing the copy now.');editT(c.id);return 1}
   if(d.edel){if(!E.del){E.del=1;b.textContent='Tap again to delete';return 1}w.tpl=w.tpl.filter(x=>x.id!==E.t.id);for(const k in w.add)w.add[k]=w.add[k].filter(x=>x!==E.t.id);persist();E=null;$('play').classList.remove('open');renderAll();toast('Workout deleted. Its past logs are kept.');return 1}}
  return 0}
+// Today's list: hold a task to show an x on everything unfinished. Removing only changes today; logged sessions and plans stay.
+function edTasks(on){const can=$('tasks').querySelector('.can');on=!!(on&&can);$('tasks').classList.toggle('ed',on);
+ $('tkh').innerHTML=on?'<span>Tap × to remove from today</span><button class="addlink" data-edx="1">Done</button>':can&&!S.held?'<span>Hold a task to remove it</span>':''}
+function rmTask(k,n){const t=today(),w=wkN(),p=plan(),old=JSON.stringify([p.k,p.hide,w.add[t]||[],w.skip[t]||[]]);
+ if(k.startsWith('w:'))wSkip(t,k.slice(2));else{p.k=p.k.filter(x=>x!==k);if(!p.hide.includes(k))p.hide.push(k)}
+ saveProf();renderAll();toast(`${n} removed from today.`,()=>{if(today()!==t)return;const q=plan(),v=wkN();[q.k,q.hide,v.add[t],v.skip[t]]=JSON.parse(old);saveProf();renderAll()})}
+{const box=$('tasks');let h=0,x0=0,y0=0,ate=false;const stop=()=>{clearTimeout(h);h=0};
+ const open=()=>{stop();ate=true;if(!box.querySelector('.can')){toast('Finished sessions stay in your history.');return}S.held=1;persist();edTasks(1);if(navigator.vibrate)navigator.vibrate(10)};
+ box.addEventListener('pointerdown',e=>{ate=false;stop();if(!e.isPrimary||e.button||!e.target.closest('.tk')||box.classList.contains('ed'))return;x0=e.clientX;y0=e.clientY;h=setTimeout(open,450)});
+ box.addEventListener('pointermove',e=>{if(h&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)stop()});
+ for(const n of['pointerup','pointercancel','pointerleave'])box.addEventListener(n,()=>{stop();setTimeout(()=>{ate=false},50)});
+ box.addEventListener('contextmenu',e=>{if(!e.target.closest('.tk'))return;e.preventDefault();if(!box.classList.contains('ed')&&!ate)open()});
+ // While the x's are showing, a tap anywhere else puts them away instead of opening a session.
+ document.addEventListener('click',e=>{const tk=e.target.closest('#tasks .tk');if(ate&&tk){ate=false;e.preventDefault();e.stopPropagation();return}
+  if(!box.classList.contains('ed')||e.target.closest('.rm,.toast'))return;edTasks(0);if(tk||e.target.closest('[data-edx]')){e.preventDefault();e.stopPropagation()}},true)}
 function wSkip(s,id){const w=wkN();w.add[s]=(w.add[s]||[]).filter(x=>x!==id);const t=tById(id);if(t&&(t.days||[]).includes(pd(s).getDay()))(w.skip[s]=w.skip[s]||[]).push(id);persist()}
 function wInput(el){const d=el.dataset;
  if(d.wi&&WL){const[i,j,f]=d.wi.split('.');const s=WL.rows[+i].sets[+j];if(s){s[f]=el.value;wDraft()}return}
@@ -892,7 +919,7 @@ document.addEventListener('change',e=>{const el=e.target;if(el.matches('select,i
 function mergeWk(o){const w=wkN(),li=new Set(w.logs.map(l=>l.id));for(const l of o.logs||[])if(l&&!li.has(l.id))w.logs.push(l);const ti=new Set(w.tpl.map(t=>t.id));for(const t of o.tpl||[])if(t&&!ti.has(t.id))w.tpl.push(t);for(const f of['add','skip'])for(const d in o[f]||{})w[f][d]=[...new Set((w[f][d]||[]).concat(o[f][d]))];Object.assign(w.start,o.start||{});for(const k in o.vi||{})w.vi[k]=Math.max(w.vi[k]||0,o.vi[k]);if(o.dl&&(!w.dl||o.dl>w.dl))w.dl=o.dl}
 function renderAll(){renderHome();renderMobility();renderLevels();renderTests();renderBreathe();renderWk()}
 function show(v){document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-current',x.dataset.v===v));for(const x of['home','mobility','strength','meditation','settings'])$('v-'+x).hidden=x!==v;scrollTo(0,0)}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(wClick(b))return;if(b.dataset.r)openPlay(b.dataset.r);else if(b.dataset.up)setLevel(b.dataset.up,(S.levels[b.dataset.up]||1)+1);else if(b.dataset.dn)setLevel(b.dataset.dn,(S.levels[b.dataset.dn]||1)-1);else if(b.dataset.no){S.offers[b.dataset.no]=false;S.ratings[b.dataset.no]=[];saveProf();renderLevels()}else if(b.dataset.b)bOpen(b.dataset.b);else if(b.dataset.bl2){S.blen=+b.dataset.bl2;persist();renderBreathe()}else if(b.dataset.v&&b.closest('nav'))show(b.dataset.v);else if(b.dataset.go){const k=b.dataset.go;if(k.startsWith('w:'))openW(k.slice(2),today());else if(k==='breath')bOpen(bPick());else openPlay(k)}else if(b.dataset.add!=null){const k=b.dataset.add;renderHome.open=k==='?';if(k.startsWith('w:')){const w=wkN(),t=today();(w.add[t]=w.add[t]||[]).push(k.slice(2));w.skip[t]=(w.skip[t]||[]).filter(x=>x!==k.slice(2));persist();renderHome.open=false;renderAll()}else if(k&&k!=='?'){plan().k.push(k);saveProf()}renderHome()}else if(b.dataset.rm&&b.dataset.rm.startsWith('w:')){wSkip(today(),b.dataset.rm.slice(2));renderAll()}else if(b.dataset.rm){const p=plan();p.k=p.k.filter(x=>x!==b.dataset.rm);saveProf();renderHome()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(wClick(b))return;if(b.dataset.r)openPlay(b.dataset.r);else if(b.dataset.up)setLevel(b.dataset.up,(S.levels[b.dataset.up]||1)+1);else if(b.dataset.dn)setLevel(b.dataset.dn,(S.levels[b.dataset.dn]||1)-1);else if(b.dataset.no){S.offers[b.dataset.no]=false;S.ratings[b.dataset.no]=[];saveProf();renderLevels()}else if(b.dataset.b)bOpen(b.dataset.b);else if(b.dataset.bl2){S.blen=+b.dataset.bl2;persist();renderBreathe()}else if(b.dataset.v&&b.closest('nav'))show(b.dataset.v);else if(b.dataset.go){const k=b.dataset.go;if(k.startsWith('w:'))openW(k.slice(2),today());else if(k==='breath')bOpen(bPick());else openPlay(k)}else if(b.dataset.add!=null){const k=b.dataset.add;renderHome.open=k==='?';if(k.startsWith('w:')){const w=wkN(),t=today();(w.add[t]=w.add[t]||[]).push(k.slice(2));w.skip[t]=(w.skip[t]||[]).filter(x=>x!==k.slice(2));persist();renderHome.open=false;renderAll()}else if(k&&k!=='?'){const p=plan();p.hide=p.hide.filter(x=>x!==k);if(!p.k.includes(k))p.k.push(k);saveProf()}renderHome()}else if(b.dataset.rm)rmTask(b.dataset.rm,b.dataset.n)});
 $('cp').onclick=async()=>{const t=JSON.stringify(S);bkStamp();const a=$('bk');a.hidden=false;a.value=t;try{await navigator.clipboard.writeText(t);toast('Backup copied. Paste it somewhere safe, like Notes.')}catch(e){a.select();toast('Select the text below and copy it.')}};
 function restoreText(txt){const j=JSON.parse(txt);if(!Array.isArray(j.sessions))throw 0;mergeIn(j.sessions,j.tests||[],j,j.breath||[]);for(const s of S.sessions)put('s_'+s.id,s);for(const b of S.breath)put('b_'+b.id,b);for(const t of S.tests)put('t_'+t.id,t);S.moved=1;$('mvhint').hidden=true;saveProf();persist();renderAll();toast(S.sessions.length?`Backup restored: ${S.sessions.length} sessions on this phone now.`:'Backup restored.')}
 $('rs').onclick=()=>{const a=$('bk');if(a.hidden||!a.value.trim()){a.hidden=false;a.value='';a.placeholder='Paste your backup here, then tap Restore again.';a.focus();return}try{restoreText(a.value);a.hidden=true}catch(e){toast('That backup text could not be read.')}};
