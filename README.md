@@ -11,6 +11,12 @@ A personal mobility, workout and breathing app that runs in the browser and inst
 Data is saved on the phone only (localStorage). Use **Home → Backup → Download backup file** now and then.
 A home screen app keeps its own storage, separate from Safari, so restore your backup inside the home screen app.
 
+## Mobility
+
+- **Daily mobility** (about 16 min) works hips, low back and shoulders every day and alternates two sets of extra moves. It switches after each day you complete, so a missed day never skips one.
+- **Bedtime wind-down**, **Before travel** and **After travel** are fixed routines. The travel ones are all standing. The wind-down shows up on Home from 8 pm.
+- Sources are in the app under **Mobility → Why these work**.
+
 ## Workouts
 
 Home is the command center: a week calendar, the selected day's workout, daily targets and weekly stats.
